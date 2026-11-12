@@ -50,7 +50,10 @@ CARDS = [
     dict(slug="thesis", scene="manuscript", n="04", kicker="ARMENIAN NLP · THESIS", title="Participle punctuation",
          short="LLM-to-student distillation for Armenian punctuation.",
          stack="Python · Stanza · Vertex AI"),
-    dict(slug="dsagent", scene="classified", n="05", kicker="HARNESS ENGINEERING · IN DEVELOPMENT", title="DS Agent",
+    dict(slug="pulse", scene="crm", n="05", kicker="MARKETING ANALYTICS · TEAM PROJECT", title="Pulse",
+         short="A CRM that turns free users into paid ones: segments, A/B tests, live KPIs.",
+         stack="Python · FastAPI · PostgreSQL · Streamlit · Docker"),
+    dict(slug="dsagent", scene="classified", n="06", kicker="HARNESS ENGINEERING · IN DEVELOPMENT", title="DS Agent",
          short="Spec-driven harness engineering. The rest stays under wraps until it is announced.",
          stack="private · unannounced", private=True),
 ]
@@ -209,9 +212,9 @@ def library(w, h):
 
 
 def globe(w, h):
-    """A dotted globe turning under the agents (bright nodes) and their searches (arcs)."""
+    """A dotted globe; the agents (bright nodes) and their source fetches (flowing arcs) turn with it."""
     out, cx, cy, R = [], w / 2, h / 2, min(w, h) * .44
-    tilt, dur = math.radians(18), 48
+    tilt, dur, K = math.radians(18), 48, 24
 
     def vec(lat, lon):
         la, lo = math.radians(lat), math.radians(lon)
@@ -225,6 +228,17 @@ def globe(w, h):
         x, y, _ = v
         return cx + x * R, cy - y * R
 
+    def turned(v, k):                 # the same point k/K of a revolution later, in view space
+        a = 2 * math.pi * k / K
+        x, y, z = v
+        return view((x * math.cos(a) + z * math.sin(a), y, z * math.cos(a) - x * math.sin(a)))
+
+    def near(z):                      # 1 on the near side, fading out behind the globe
+        return .1 + .9 * min(1, max(0, (z + .15) / .4))
+
+    def anim(attr, vals):
+        return f'<animate attributeName="{attr}" dur="{dur}s" repeatCount="indefinite" values="{";".join(vals)}"/>'
+
     out.append(circle((cx, cy), R, P["tq"], .05))
     # each dot rides its latitude ring (an ellipse on screen) and fades while it is on the far side
     for lat in range(-75, 76, 15):
@@ -237,19 +251,28 @@ def globe(w, h):
             t = f'dur="{dur}s" begin="{-dur * k / n:.2f}s" repeatCount="indefinite"'
             out.append(raw(f'<circle r="1.5" fill="{P["tq"]}"><animateMotion {t} path="{ring}"/>'
                            f'<animate attributeName="opacity" {t} values=".95;.55;.08;.08;.55;.95" keyTimes="0;.2;.3;.7;.8;1"/></circle>'))
+    # the network is keyframed at K steps of the same revolution, so it stays pinned to the surface
     nodes = [vec(*p) for p in [(35, -20), (8, 22), (-18, -8), (52, 38), (-32, 34), (18, -52), (-4, 58)]]
+    arcs = []
     for a, b in [(0, 1), (1, 2), (0, 5), (1, 3), (1, 4), (2, 4), (3, 6), (1, 6), (0, 2)]:
         om = math.acos(float(np.clip(nodes[a] @ nodes[b], -1, 1)))
-        pts = []
-        for k in range(25):
-            t = k / 24
-            v = (math.sin((1 - t) * om) * nodes[a] + math.sin(t * om) * nodes[b]) / math.sin(om)
-            pts.append(px(view(v * (1 + .2 * math.sin(math.pi * t)))))
-        out.append(line(pts, P["cyan"], .75, 1.1))
+        pts = [(math.sin((1 - t) * om) * nodes[a] + math.sin(t * om) * nodes[b]) / math.sin(om) * (1 + .2 * math.sin(math.pi * t))
+               for t in np.linspace(0, 1, 13)]
+        ds, ops = [], []
+        for k in range(K + 1):
+            vs = [turned(v, k) for v in pts]
+            ds.append("M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in map(px, vs)))
+            ops.append(f"{.8 * near(np.mean([v[2] for v in vs])):.2f}")
+        arcs.append(raw(f'<path d="{ds[0]}" fill="none" stroke="{P["cyan"]}" stroke-width="1.2" stroke-dasharray="3 3" opacity="{ops[0]}">'
+                        f'{anim("d", ds)}{anim("opacity", ops)}</path>'))
+    out.append(group(arcs, "fetch", ".fetch{animation:fetch 1.2s linear infinite}@keyframes fetch{to{stroke-dashoffset:-12}}"))
     for i, n in enumerate(nodes):
         col = P["coral"] if i == 4 else P["gold"] if i == 1 else P["tq2"]
-        out.append(circle(px(view(n)), 7, col, .3, glow=True))
-        out.append(circle(px(view(n)), 3.2, col, 1))
+        vs = [turned(n, k) for k in range(K + 1)]
+        xs, ys = [f"{px(v)[0]:.1f}" for v in vs], [f"{px(v)[1]:.1f}" for v in vs]
+        for r, k_, extra in ((7, .3, ' filter="url(#gl)"'), (3.2, 1, "")):
+            out.append(raw(f'<circle cx="{xs[0]}" cy="{ys[0]}" r="{r}" fill="{col}"{extra}>{anim("cx", xs)}{anim("cy", ys)}'
+                           f'{anim("opacity", [f"{k_ * near(v[2]):.2f}" for v in vs])}</circle>'))
     return out
 
 
@@ -358,7 +381,10 @@ def surgery(w, h):
 
 
 def manuscript(w, h):
-    """An open book being punctuated: commas and but marks appear in reading order, left page then right."""
+    """An open book being punctuated in reading order, left page then right.
+
+    A participle phrase takes a comma on each side, and the phrases differ in length; a but mark stands alone.
+    """
     rng, out = np.random.RandomState(4), []
     mid, top, bot, sk = w / 2, h * .16, h * .86, h * .07
     left = [(w * .04, top + sk), (mid, top), (mid, bot), (w * .04, bot - sk * .2)]
@@ -366,9 +392,12 @@ def manuscript(w, h):
     for page in (left, right):
         out.append(poly(page, P["panel2"], 1, stroke=P["line"]))
     out.append(line([(mid, top), (mid, bot)], P["tq"], .5, 1.5))
-    # (page, row, word) after which a mark goes
-    plan = {(0, 1, 2): "comma", (0, 3, 1): "but", (0, 4, 3): "comma", (0, 6, 2): "but", (1, 0, 2): "comma",
-            (1, 2, 1): "but", (1, 3, 3): "comma", (1, 5, 2): "but", (1, 6, 1): "comma"}
+    phrases = [(0, 1, 1, 2), (0, 4, 1, 3), (1, 0, 2, 1), (1, 3, 1, 2), (1, 6, 1, 3)]   # (page, row, first word, words)
+    buts = [(0, 3, 1), (0, 6, 2), (1, 2, 1), (1, 5, 2)]                                # (page, row, word)
+    marks, lit = {key: "but" for key in buts}, set(buts)
+    for sd, r, c0, n in phrases:
+        marks[(sd, r, c0 - 1)] = marks[(sd, r, c0 + n - 1)] = "comma"   # one before the phrase, one after it
+        lit |= {(sd, r, c) for c in range(c0, c0 + n)}
     j = 0
     for side in (0, 1):
         x0 = w * .09 if side == 0 else mid + w * .05
@@ -380,8 +409,9 @@ def manuscript(w, h):
                 ww = min(rng.uniform(10, 26), x1 - x)
                 t = (x - x0) / (x1 - x0)
                 yy = y + (sk * (1 - t) if side == 0 else sk * t) * .9
-                kind = plan.get((side, r, col))
-                out.append(poly(rect(x, yy, ww, 3.2), P["tq"] if kind else P["faint"], .95 if kind else .55))
+                on = (side, r, col) in lit
+                out.append(poly(rect(x, yy, ww, 3.2), P["tq"] if on else P["faint"], .95 if on else .55))
+                kind = marks.get((side, r, col))
                 if kind:
                     mx, my = x + ww + 4.5, yy + 2
                     if kind == "comma":
@@ -390,15 +420,15 @@ def manuscript(w, h):
                     else:            # the but mark sits above the end of the word, like a grave accent
                         mark = [circle((mx - .5, my - 6), 8, P["gold"], .35, glow=True),
                                 line([(mx - 3, my - 9.5), (mx + 1.5, my - 3.5)], P["gold"], 1, 2.4)]
-                    a = 4 + j * 78 / len(plan)
-                    css = (f".mk{j}{{animation:mk{j} 9s linear infinite}}"
+                    a = 4 + j * 78 / len(marks)
+                    css = (f".mk{j}{{animation:mk{j} 10s linear infinite}}"
                            f"@keyframes mk{j}{{0%,{a:.1f}%{{opacity:0}}{a + 3:.1f}%,94%{{opacity:1}}100%{{opacity:0}}}}")
                     out.append(group(mark, f"mk{j}", css))
                     j += 1
                     x += 9
                 x += ww + 5
                 col += 1
-    assert j == len(plan), "a planned mark fell outside its row"
+    assert j == len(marks), f"{len(marks) - j} planned marks fell outside their rows"
     return out
 
 
@@ -439,7 +469,40 @@ def classified(w, h):
     return out
 
 
-SCENES = dict(library=library, globe=globe, surgery=surgery, manuscript=manuscript, classified=classified)
+def crm(w, h):
+    """Four user segments on the left, each sending users to PRO; an A/B test on the right picks the message."""
+    out, pro = [], (206, h / 2)
+    flows = []
+    for i, (name, width_, col) in enumerate([("power", 52, P["tq2"]), ("growing", 86, P["tq"]),
+                                             ("casual", 118, "#1B7F7B"), ("dormant", 88, "#14525A")]):
+        y = 26 + i * 38
+        out.append(label((0, y - 5), name, 10, P["dim"], anchor="start"))
+        out.append(poly(rect(0, y, width_, 8), col))
+        way = [(width_ + 6, y + 4), (150, y + 4), pro]
+        flows.append(line(way, P["tq"], .55, 1, dash=True))
+        d = "M" + "L".join(f"{x:.1f},{y_:.1f}" for x, y_ in way)
+        for k in range(4 - i):        # the keener the segment, the more of its users convert
+            t = f'dur="4s" begin="{-(k * 4 / (4 - i) + i * .7):.2f}s" repeatCount="indefinite"'
+            out.append(raw(f'<circle r="2.6" fill="{P["tq2"]}"><animateMotion {t} path="{d}"/>'
+                           f'<animate attributeName="opacity" {t} values="0;1;1;0" keyTimes="0;.1;.85;1"/></circle>'))
+    out.append(group(flows, "seg", ".seg{animation:seg 1.2s linear infinite}@keyframes seg{to{stroke-dashoffset:-12}}"))
+    out.append(circle(pro, 26, P["gold"], .3, glow=True))
+    out.append(circle(pro, 19, P["gold"]))
+    out.append(label((pro[0], pro[1] + 4), "PRO", 11, P["bg"]))
+    # the A/B test: the treatment bar outgrows control
+    base = h - 30
+    out.append(label((292, 30), "a/b test", 10, P["dim"]))
+    out.append(line([(262, base + .5), (322, base + .5)], P["faint"], .8, 1))
+    out.append(poly(rect(270, base - 44, 16, 44), "#1B7F7B"))
+    out.append(raw(f'<rect x="298" y="{base - 44}" width="16" height="44" fill="{P["gold"]}"><animate attributeName="height" dur="5s" repeatCount="indefinite" '
+                   f'values="44;44;84;84;44" keyTimes="0;.15;.5;.9;1"/><animate attributeName="y" dur="5s" repeatCount="indefinite" '
+                   f'values="{base - 44};{base - 44};{base - 84};{base - 84};{base - 44}" keyTimes="0;.15;.5;.9;1"/></rect>'))
+    out.append(label((278, base + 14), "A", 10, P["dim"]))
+    out.append(label((306, base + 14), "B", 10, P["gold"]))
+    return out
+
+
+SCENES = dict(crm=crm, library=library, globe=globe, surgery=surgery, manuscript=manuscript, classified=classified)
 
 
 def prim_svg(s, p):
@@ -545,6 +608,7 @@ CODE = [
     [("    def ", "kw"), ("ship", "fn"), ("(", "p"), ("self", "kw"), (", problem):", "p")],
     [("        spec ", "id"), ("= ", "p"), ("self", "kw"), (".", "p"), ("design", "fn"), ("(", "p"), ("self", "kw"), (".", "p"),
      ("research", "fn"), ("(problem))", "p")],
+    [("        spec ", "id"), ("= ", "p"), ("agents.", "id"), ("debate", "fn"), ("(spec)", "p"), ("         # blind spots", "cm")],
     [("        work ", "id"), ("= ", "p"), ("agents.", "id"), ("build", "fn"), ("(", "p"), ("self", "kw"), (".", "p"),
      ("plan", "fn"), ("(spec))", "p")],
     [("        while not ", "kw"), ("self", "kw"), (".", "p"), ("review", "fn"), ("(work):", "p"), ("   # the human gate", "cm")],
@@ -585,10 +649,10 @@ def header():
         xx += w + 8
 
     # code window
-    cx, cy, cw, ch = 640, 60, 496, 284
+    cx, cy, cw, ch = 640, 60, 496, 305
     s.raw(f'<rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="12" fill="{P["bg"]}" stroke="{P["line"]}"/>')
     s.raw(f'<line x1="{cx}" y1="{cy + 34}" x2="{cx + cw}" y2="{cy + 34}" stroke="{P["line"]}"/>')
-    s.text(cx + 18, cy + 22, "albert.py", "mono", 11.5, P["faint"])
+    s.text(cx + 18, cy + 22, "Albert.py", "mono", 11.5, P["faint"])
     s.text(cx + cw - 18, cy + 22, "python", "mono", 11.5, P["faint"], anchor="end")
     x = cx + 50
     for i, ln in enumerate(CODE):
@@ -664,6 +728,11 @@ def header():
           f'<path d="M{b - 5} {FEET + 38}l5-7 5 7" fill="none" stroke="{P["coral"]}" stroke-width="1.4"/>')
     s.anim(".flow{animation:flow 1.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-18}}")
     s.text((g + b) / 2, ly + 17, "fails review or evals → hill-climb: back to build, measure again", "mono", 10.5, P["coral"], anchor="middle")
+    # agents also advise the thinking stages, from below
+    a0, a1 = mids["RESEARCH"], mids["PLAN"]
+    s.raw(f'<path d="M{a0} {FEET + 36}V{ly}H{a1}V{FEET + 36}M{mids["DESIGN"]} {ly}V{FEET + 36}" fill="none" stroke="{TEAL}" stroke-opacity=".85" stroke-width="1.4" stroke-dasharray="4 5" class="flow"/>'
+          + "".join(f'<path d="M{m - 5} {FEET + 38}l5-7 5 7" fill="none" stroke="{TEAL}" stroke-width="1.4"/>' for m in (a0, mids["DESIGN"], a1)))
+    s.text((a0 + a1) / 2, ly + 17, "agent council: brainstorm · debate · blind-spot review", "mono", 10.5, TEAL, anchor="middle")
     return s.render()
 
 
