@@ -1,0 +1,17 @@
+<img alt="Albert Hakobyan — AI/ML engineer and data scientist in Yerevan, with a business analytics focus. He orchestrates a seven-stage pipeline: he researches, designs and plans; agents build and verify with tests, evals and a critic; his own code review is the final gate, and anything that fails goes back to build before it ships." src="assets/header.svg" width="100%">
+
+AI/ML engineer and data scientist with a business analytics focus. I work end to end: from the question and the data, through models and LLM agents, to a decision someone can act on. I do the research, the design and the plan myself, then orchestrate agents to build and verify against it, with evals and benchmarks to hill-climb on when the problem calls for them. Nothing ships until it has passed my own code review.
+
+### Selected work
+
+<a href="https://github.com/AlbertHakobyan070/Advanced-Obsidian-RAG"><img alt="01 Noetrix — cited answers over your own documents" src="assets/noetrix.svg" width="100%"></a>
+<a href="https://github.com/AlbertHakobyan070/argus-research-bot"><img alt="02 Argus — web research you can check, with a judge that cuts unsupported claims" src="assets/argus.svg" width="100%"></a>
+<a href="https://github.com/AlbertHakobyan070/armenian-tokenizer-surgery"><img alt="03 Tokenizer surgery — an Armenian vocabulary grafted onto Qwen2.5, recovered with LoRA (team project)" src="assets/tokenizer.svg" width="100%"></a>
+<a href="https://github.com/AlbertHakobyan070/Armenian-participle-phrase-punctuation"><img alt="04 Participle punctuation — LLM-to-student distillation for Armenian punctuation (bachelor thesis)" src="assets/thesis.svg" width="100%"></a>
+<img alt="05 DS Agent — spec-driven harness engineering, in development and not yet announced" src="assets/dsagent.svg" width="100%">
+
+…and a lot more interesting projects for you to [check out yourself](https://github.com/AlbertHakobyan070?tab=repositories), and a lot of private projects in development.
+
+---
+
+<sub>[AlbertHakobyan.us.kg](https://AlbertHakobyan.us.kg)</sub>
