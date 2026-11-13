@@ -40,18 +40,18 @@ TAG = "Machine learning, LLM agents and data science, end to end."
 FOCUS = ["ai / ml engineering", "data science", "agentic systems", "evals & benchmarks"]
 
 CARDS = [
-    dict(slug="noetrix", scene="library", n="01", kicker="RETRIEVAL", title="Noetrix",
+    dict(slug="noetrix", scene="library", n="02", kicker="RETRIEVAL", title="Noetrix",
          short="Cited answers over your own documents, or an honest “not in corpus”.",
          stack="Python · FastAPI · ChromaDB · bm25s"),
-    dict(slug="argus", scene="globe", n="02", kicker="MULTI-AGENT", title="Argus",
+    dict(slug="argus", scene="globe", n="03", kicker="MULTI-AGENT", title="Argus",
          short="Web research you can check: plan gate, verbatim quotes, a judge that cuts.",
          stack="Python · LangGraph · Telegram"),
-    dict(slug="tokenizer", scene="surgery", n="03", kicker="ARMENIAN NLP · TEAM PROJECT", title="Tokenizer surgery",
+    dict(slug="tokenizer", scene="surgery", n="04", kicker="ARMENIAN NLP · TEAM PROJECT", title="Tokenizer surgery",
          short="An Armenian vocabulary grafted onto Qwen2.5, recovered with LoRA.",
          stack="Python · Qwen2.5 · BPE · LoRA"),
-    dict(slug="thesis", scene="manuscript", n="04", kicker="ARMENIAN NLP · THESIS", title="Participle punctuation",
+    dict(slug="thesis", scene="manuscript", n="01", kicker="ARMENIAN NLP · THESIS", title="Participle punctuation",
          short="LLM-to-student distillation for Armenian punctuation.",
-         stack="Python · Stanza · Vertex AI"),
+         stack="BiLSTM · mBERT ensemble · knowledge distillation"),
     dict(slug="pulse", scene="crm", n="05", kicker="MARKETING ANALYTICS · TEAM PROJECT · BACKEND", title="Pulse",
          short="A CRM that turns free users into paid ones: segments, A/B tests, live KPIs.",
          stack="Python · FastAPI · PostgreSQL · Streamlit · Docker"),
