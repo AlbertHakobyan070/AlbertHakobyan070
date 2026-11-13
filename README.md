@@ -2,7 +2,7 @@
 
 AI/ML engineer and data scientist. I work end to end: from the question and the data, through models and LLM agents, to a decision someone can act on. I own the research, the design and the plan, with agents as a council that brainstorms, debates and hunts for my blind spots. Then I orchestrate agents to build and verify against that plan, with evals and benchmarks to hill-climb on when the problem calls for them. Nothing ships until it has passed my own review.
 
-### Selected work
+### Selected works:
 
 <a href="https://github.com/AlbertHakobyan070/Advanced-Obsidian-RAG"><img alt="01 Noetrix — cited answers over your own documents" src="assets/noetrix.svg?v=4" width="100%"></a>
 <a href="https://github.com/AlbertHakobyan070/argus-research-bot"><img alt="02 Argus — web research you can check, with a judge that cuts unsupported claims" src="assets/argus.svg?v=4" width="100%"></a>
