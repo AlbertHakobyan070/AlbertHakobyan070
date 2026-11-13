@@ -11,6 +11,8 @@ Motion is CSS inside the SVG and switches off under prefers-reduced-motion.
 import base64
 import io
 import math
+import re
+import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -34,8 +36,8 @@ P = dict(bg="#040B0E", panel="#071419", panel2="#0B1F25", line="#15333B", ink="#
 
 ROLE = "AI / ML ENGINEER  ·  DATA SCIENTIST"
 CITY = "YEREVAN, AM"
-TAG = "Machine learning, LLM agents and business analytics, end to end."
-FOCUS = ["ai / ml engineering", "data science", "business analytics", "agentic systems"]
+TAG = "Machine learning, LLM agents and data science, end to end."
+FOCUS = ["ai / ml engineering", "data science", "agentic systems", "evals & benchmarks"]
 
 CARDS = [
     dict(slug="noetrix", scene="library", n="01", kicker="RETRIEVAL", title="Noetrix",
@@ -50,10 +52,10 @@ CARDS = [
     dict(slug="thesis", scene="manuscript", n="04", kicker="ARMENIAN NLP · THESIS", title="Participle punctuation",
          short="LLM-to-student distillation for Armenian punctuation.",
          stack="Python · Stanza · Vertex AI"),
-    dict(slug="pulse", scene="crm", n="05", kicker="MARKETING ANALYTICS · TEAM PROJECT", title="Pulse",
+    dict(slug="pulse", scene="crm", n="05", kicker="MARKETING ANALYTICS · TEAM PROJECT · BACKEND", title="Pulse",
          short="A CRM that turns free users into paid ones: segments, A/B tests, live KPIs.",
          stack="Python · FastAPI · PostgreSQL · Streamlit · Docker"),
-    dict(slug="dsagent", scene="classified", n="06", kicker="HARNESS ENGINEERING · IN DEVELOPMENT", title="DS Agent",
+    dict(slug="dsagent", scene="classified", n="06", kicker="HARNESS ENGINEERING · IN DEVELOPMENT", title="DS Agents",
          short="Spec-driven harness engineering. The rest stays under wraps until it is announced.",
          stack="private · unannounced", private=True),
 ]
@@ -214,7 +216,7 @@ def library(w, h):
 def globe(w, h):
     """A dotted globe; the agents (bright nodes) and their source fetches (flowing arcs) turn with it."""
     out, cx, cy, R = [], w / 2, h / 2, min(w, h) * .44
-    tilt, dur, K = math.radians(18), 48, 24
+    tilt, dur, K = math.radians(18), 48, 16
 
     def vec(lat, lon):
         la, lo = math.radians(lat), math.radians(lon)
@@ -260,7 +262,7 @@ def globe(w, h):
     for a, b in links:
         om = math.acos(float(np.clip(nodes[a] @ nodes[b], -1, 1)))
         pts = [(math.sin((1 - t) * om) * nodes[a] + math.sin(t * om) * nodes[b]) / math.sin(om) * (1 + .2 * math.sin(math.pi * t))
-               for t in np.linspace(0, 1, 9)]
+               for t in np.linspace(0, 1, 7)]
         ds, ops = [], []
         for k in range(K + 1):
             vs = [turned(v, k) for v in pts]
@@ -606,7 +608,7 @@ CODE = [
     [("class ", "kw"), ("Albert", "cls"), ("(", "p"), ("Engineer", "cls"), (", ", "p"), ("Scientist", "cls"), ("):", "p")],
     [("    base  ", "id"), ("= ", "p"), ('"Yerevan, AM"', "str")],
     [("    roles ", "id"), ("= [", "p"), ('"AI/ML engineer"', "str"), (", ", "p"), ('"data scientist"', "str"), ("]", "p")],
-    [("    focus ", "id"), ("= ", "p"), ('"business analytics"', "str")],
+    [("    focus ", "id"), ("= ", "p"), ('"agentic systems"', "str")],
     [],
     [("    def ", "kw"), ("ship", "fn"), ("(", "p"), ("self", "kw"), (", problem):", "p")],
     [("        spec ", "id"), ("= ", "p"), ("self", "kw"), (".", "p"), ("design", "fn"), ("(", "p"), ("self", "kw"), (".", "p"),
@@ -629,7 +631,7 @@ STAGES = [
     ("03", "PLAN", GOLD, 328, 438, "tasks · tests · evals"),
     ("04", "BUILD", TEAL, 460, 680, None),
     ("05", "VERIFY", TEAL, 700, 900, None),
-    ("06", "FINAL GATE", GOLD, 916, 1016, "human code review"),
+    ("06", "FINAL GATE", GOLD, 916, 1016, "human review"),
     ("07", "SHIP", TEAL, 1036, 1136, "merge · ci"),
 ]
 BUILDERS = [("hermes", P["gold"], 500), ("claude", P["coral"], 570), ("codex", P["cyan"], 640)]
@@ -758,12 +760,30 @@ def row(c):
     return s.render()
 
 
+# ---------------------------------------------------------------- themes
+# Everything above is drawn in the turquoise palette; any other theme is that drawing with its colours swapped.
+#           bg         panel      panel2     line       ink        dim        faint      main       bright     second     accent     alert
+TURQUOISE = ["#040B0E", "#071419", "#0B1F25", "#15333B", "#EAF7F4", "#9DBAB5", "#5E7E7A", "#2DD4BF", "#7FF5E3", "#22D3EE", "#E8C47C", "#FF8F70",
+             "#061317", "#1D4750", "#1B7F7B", "#1A8F88", "#14525A", "#123F4A", "#0E2D36", "#0F3A40", "#1B6F73", "#6F6140"]
+THEMES = {
+    "turquoise": TURQUOISE,
+    "amber": ["#0B0907", "#13100B", "#1D1810", "#3A2F1C", "#F6EFE2", "#C2B59C", "#857A63", "#F5A524", "#FFD27A", "#FF8A4C", "#7FE3C4", "#FF6B5E",
+              "#0F0C08", "#4A3B20", "#8A5F14", "#A06E16", "#5E4517", "#4A3814", "#2E2410", "#3A2D12", "#7A5716", "#2F6B5C"],
+}
+
+
+def themed(svg, theme):
+    table = {a.lower(): b for a, b in zip(TURQUOISE, THEMES[theme])}   # an unknown theme is a KeyError
+    return re.sub("|".join(TURQUOISE), lambda m: table[m.group().lower()], svg, flags=re.I)
+
+
 if __name__ == "__main__":
+    theme = sys.argv[1] if len(sys.argv) > 1 else "amber"   # `build.py turquoise` restores the original look
     out = HERE / "assets"
     out.mkdir(exist_ok=True)
     for old in out.glob("*.svg"):
         old.unlink()
-    (out / "header.svg").write_text(header(), encoding="utf-8")
+    (out / "header.svg").write_text(themed(header(), theme), encoding="utf-8")
     for c in CARDS:
-        (out / f"{c['slug']}.svg").write_text(row(c), encoding="utf-8")
+        (out / f"{c['slug']}.svg").write_text(themed(row(c), theme), encoding="utf-8")
     print("wrote", sorted(f.name for f in out.glob("*.svg")))
