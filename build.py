@@ -252,12 +252,15 @@ def globe(w, h):
             out.append(raw(f'<circle r="1.5" fill="{P["tq"]}"><animateMotion {t} path="{ring}"/>'
                            f'<animate attributeName="opacity" {t} values=".95;.55;.08;.08;.55;.95" keyTimes="0;.2;.3;.7;.8;1"/></circle>'))
     # the network is keyframed at K steps of the same revolution, so it stays pinned to the surface
-    nodes = [vec(*p) for p in [(35, -20), (8, 22), (-18, -8), (52, 38), (-32, 34), (18, -52), (-4, 58)]]
+    nodes = [vec(*p) for p in [(35, -20), (8, 22), (-18, -8), (52, 38), (-32, 34), (18, -52), (-4, 58), (30, 105), (-12, 150),
+                               (46, -170), (-36, -135), (8, -105), (-42, 95), (62, -95), (-55, -40), (-60, 170)]]   # all the way round
     arcs = []
-    for a, b in [(0, 1), (1, 2), (0, 5), (1, 3), (1, 4), (2, 4), (3, 6), (1, 6), (0, 2)]:
+    # every agent fetches from its two nearest neighbours
+    links = sorted({tuple(sorted((i, int(j)))) for i, n in enumerate(nodes) for j in np.argsort([-float(n @ m) for m in nodes])[1:3]})
+    for a, b in links:
         om = math.acos(float(np.clip(nodes[a] @ nodes[b], -1, 1)))
         pts = [(math.sin((1 - t) * om) * nodes[a] + math.sin(t * om) * nodes[b]) / math.sin(om) * (1 + .2 * math.sin(math.pi * t))
-               for t in np.linspace(0, 1, 13)]
+               for t in np.linspace(0, 1, 9)]
         ds, ops = [], []
         for k in range(K + 1):
             vs = [turned(v, k) for v in pts]
@@ -267,7 +270,7 @@ def globe(w, h):
                         f'{anim("d", ds)}{anim("opacity", ops)}</path>'))
     out.append(group(arcs, "fetch", ".fetch{animation:fetch 1.2s linear infinite}@keyframes fetch{to{stroke-dashoffset:-12}}"))
     for i, n in enumerate(nodes):
-        col = P["coral"] if i == 4 else P["gold"] if i == 1 else P["tq2"]
+        col = P["coral"] if i % 7 == 4 else P["gold"] if i % 5 == 1 else P["tq2"]
         vs = [turned(n, k) for k in range(K + 1)]
         xs, ys = [f"{px(v)[0]:.1f}" for v in vs], [f"{px(v)[1]:.1f}" for v in vs]
         for r, k_, extra in ((7, .3, ' filter="url(#gl)"'), (3.2, 1, "")):

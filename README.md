@@ -5,7 +5,7 @@ AI/ML engineer and data scientist with a business analytics focus. I work end to
 ### Selected work
 
 <a href="https://github.com/AlbertHakobyan070/Advanced-Obsidian-RAG"><img alt="01 Noetrix — cited answers over your own documents" src="assets/noetrix.svg?v=2" width="100%"></a>
-<a href="https://github.com/AlbertHakobyan070/argus-research-bot"><img alt="02 Argus — web research you can check, with a judge that cuts unsupported claims" src="assets/argus.svg?v=2" width="100%"></a>
+<a href="https://github.com/AlbertHakobyan070/argus-research-bot"><img alt="02 Argus — web research you can check, with a judge that cuts unsupported claims" src="assets/argus.svg?v=3" width="100%"></a>
 <a href="https://github.com/AlbertHakobyan070/armenian-tokenizer-surgery"><img alt="03 Tokenizer surgery — an Armenian vocabulary grafted onto Qwen2.5, recovered with LoRA (team project)" src="assets/tokenizer.svg?v=2" width="100%"></a>
 <a href="https://github.com/AlbertHakobyan070/Armenian-participle-phrase-punctuation"><img alt="04 Participle punctuation — LLM-to-student distillation for Armenian punctuation (bachelor thesis)" src="assets/thesis.svg?v=2" width="100%"></a>
 <a href="https://github.com/AlbertHakobyan070/marketing-analytics-Free-to-Paid-Conversion-Platform"><img alt="05 Pulse — a CRM that turns free users into paid ones, with segments, campaigns, A/B tests and live KPIs (team project)" src="assets/pulse.svg?v=2" width="100%"></a>
