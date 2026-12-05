@@ -55,9 +55,9 @@ CARDS = [
     dict(slug="pulse", scene="crm", n="05", kicker="MARKETING ANALYTICS · TEAM PROJECT · BACKEND", title="Pulse",
          short="A CRM that turns free users into paid ones: segments, A/B tests, live KPIs.",
          stack="Python · FastAPI · PostgreSQL · Streamlit · Docker"),
-    dict(slug="dsagent", scene="classified", n="06", kicker="HARNESS ENGINEERING · IN DEVELOPMENT", title="DS Agents",
-         short="Spec-driven harness engineering. The rest stays under wraps until it is announced.",
-         stack="private · unannounced", private=True),
+    dict(slug="intellix", scene="tower", n="06", kicker="AGENTIC DATA SCIENCE · NOVUS OPUS", title="Intellix",
+         short="A data-science team of agents that shows its work: every number traces to a cell.",
+         stack="Python · PostgreSQL · Docker sandboxes · Rust · Telegram"),
 ]
 
 HW, HH = 1200, 650        # hero
@@ -474,6 +474,43 @@ def classified(w, h):
     return out
 
 
+def tower(w, h):
+    """A tower of agent floors; the floors above lift to show the work, and a number on the report traces to its cell."""
+    out, x0, fw, fh, gap, n = [], 10, 150, 24, 7, 5
+    base = h - 14
+    out.append(line([(x0 - 6, base + .5), (x0 + fw + 6, base + .5)], P["faint"], .8, 1))
+    cell = None
+    for i in range(n):               # floor 0 at the bottom
+        y = base - (i + 1) * (fh + gap) + gap
+        kids = [poly(rect(x0, y, fw, fh), P["panel2"], 1, stroke=P["line"]),
+                poly(rect(x0, y, fw, 3), P["tq"] if i % 2 else "#1B7F7B", .9)]
+        for k in range(3):           # the bots on this floor
+            bx = x0 + 22 + k * 44 + (i % 2) * 10
+            kids += [poly(rect(bx - 7, y + 8, 14, 11), "#1D4750"),
+                     circle((bx - 3, y + 13), 1.6, P["tq2"], 1, glow=True), circle((bx + 3, y + 13), 1.6, P["tq2"], 1)]
+        if i == 1:
+            cell = (x0 + fw - 12, y + 13)
+            kids.append(poly(rect(x0 + fw - 18, y + 8, 12, 10), P["gold"], .9))
+        if i >= 3:                   # the floors above lift, the top one furthest
+            css = (f".lf{i}{{animation:lf{i} 6s ease-in-out infinite}}"
+                   f"@keyframes lf{i}{{0%,30%,90%,100%{{transform:translateY(0)}}45%,75%{{transform:translateY(-{(i - 2) * 9}px)}}}}")
+            out.append(group(kids, f"lf{i}", css))
+        else:
+            out += kids
+    # the report and its traced number
+    rx, ry, rw, rh = 205, 22, 112, h - 44
+    out.append(poly(rect(rx, ry, rw, rh), P["panel2"], 1, stroke=P["line"]))
+    out.append(poly(rect(rx + 12, ry + 13, 46, 5), P["tq"], .9))
+    for r, ww in enumerate([80, 64, 86, 52, 74, 60]):
+        out.append(poly(rect(rx + 12, ry + 32 + r * 14, ww, 3), P["faint"], .6))
+    num = (rx + 12, ry + 32 + 2 * 14 - 4)
+    out.append(poly(rect(num[0] - 3, num[1] - 2, 30, 11), P["gold"], .22))
+    out.append(group([line([cell, (cell[0] + 22, cell[1]), (cell[0] + 22, num[1] + 3.5), num], P["gold"], .9, 1.2, dash=True)],
+                     "trace", ".trace{animation:trace 1.4s linear infinite}@keyframes trace{to{stroke-dashoffset:-12}}"))
+    out.append(label((rx + rw - 10, ry + rh - 10), "traced", 10, P["gold"], anchor="end"))
+    return out
+
+
 def crm(w, h):
     """Four user segments on the left, each sending users to PRO; an A/B test on the right picks the message."""
     out, pro = [], (206, h / 2)
@@ -507,7 +544,7 @@ def crm(w, h):
     return out
 
 
-SCENES = dict(crm=crm, library=library, globe=globe, surgery=surgery, manuscript=manuscript, classified=classified)
+SCENES = dict(crm=crm, library=library, globe=globe, surgery=surgery, manuscript=manuscript, classified=classified, tower=tower)
 
 
 def prim_svg(s, p):
